@@ -86,7 +86,6 @@ class KeycloakService
         Session::put('keycloak_id_token', $tokens['id_token'] ?? null);
 
         $userInfo = $this->decodeToken($tokens['access_token']);
-        $otp = MailTrait::otpGenerator();
         $user = User::updateOrCreate(
         // 🔎 Search condition (unique key)
             ['email' => $userInfo->email],
@@ -95,7 +94,6 @@ class KeycloakService
             [
                 'username' => 'u' . time(),
                 'name'     => $userInfo->name,
-                'password' => bcrypt(str()->random(16)),
                 'settings' => collect([
                     'notification_email_new_sub' => 'true',
                     'notification_email_new_message' => env('notification_email_new_message', 'false'),
@@ -113,7 +111,6 @@ class KeycloakService
                 // 'provider_id' => $socialUser->getId(),
             ]
         );
-        Mail::to($user->email)->send(new VerifyEmail($user->name, $otp));
 
         // Log the user in
         Auth::login($user);
